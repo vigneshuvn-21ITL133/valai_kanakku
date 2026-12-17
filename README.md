@@ -1,4 +1,4 @@
-# VazhaiKanakku 🍌
+# VazhaiKanakku 
 
 A free, offline-first banana harvest and accounting app (React Native + Expo + TypeScript, run with Bun).
 Frontend only: no backend, no cloud, no database engine. All data lives in JSON files on the device.
