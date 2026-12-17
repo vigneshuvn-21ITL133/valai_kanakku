@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "VazhaiKanakku",
+    "slug": "VazhaiKanakku",
+    "version": "1.0.0",
+    "scheme": "vazhaikanakku",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFBE6"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vazhaikanakku.app"
+    },
+    "android": {
+      "package": "com.vazhaikanakku.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": ["expo-router", "expo-localization"]
+  }
+}
