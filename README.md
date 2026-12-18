@@ -41,7 +41,7 @@ Assumption: the 40 KG row is marked as Second grade. The user can choose the qua
 | 3 | 5 | 60 KG | First |
 | **6** | **15** | **180 KG total** | |
 
-```text
+```text Example
 First-grade weight  = 80 + 60 = 140 KG
 Second-grade weight = 40 KG
 Second-grade value  = 40 / 2 = 20 KG
