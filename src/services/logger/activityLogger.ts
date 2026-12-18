@@ -20,7 +20,8 @@ export type LogModule =
   | 'INVOICE'
   | 'PAYMENT'
   | 'BACKUP'
-  | 'SETTINGS';
+  | 'SETTINGS'
+  | 'SHEET';
 
 export interface LogEntry {
   action: string;

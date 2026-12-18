@@ -15,6 +15,7 @@ export default function Dashboard() {
   const data = useData();
   const user = useActiveUser();
   const canCreate = useCan('createHarvest');
+  const canWeigh = useCan('weigh');
 
   const stats = useMemo(() => {
     const approved = data.settlements.filter((s) => s.status === 'APPROVED');
@@ -53,6 +54,15 @@ export default function Dashboard() {
           ))}
         </SectionCard>
       ) : null}
+
+      {canWeigh ? (
+        <Button mode="contained" icon="camera-plus" onPress={() => router.push('/upload' as never)}>
+          {t('upload.title')}
+        </Button>
+      ) : null}
+      <Button mode="outlined" icon="file-image" onPress={() => router.push('/upload/history' as never)}>
+        {t('upload.history')}
+      </Button>
 
       <Row>
         <StatTile label={t('dashboard.openHarvests')} value={String(stats.open.length)} />

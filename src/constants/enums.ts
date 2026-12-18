@@ -45,6 +45,7 @@ export const LOG_MODULES = [
   'PAYMENT',
   'BACKUP',
   'SETTINGS',
+  'SHEET',
 ] as const;
 
 export const REPORT_TYPES = [
