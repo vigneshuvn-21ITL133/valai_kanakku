@@ -325,6 +325,47 @@ export interface Settings {
   createdAt: Timestamp;
 }
 
+export type SheetQuality = 'FIRST' | 'SECOND';
+export type SheetDeduction = '2' | '2.5';
+
+/** One row of the paper weighing slip. */
+export interface SheetRow {
+  id: string;
+  count: string;
+  thaarCount: string;
+  weightKg: string;
+  quality: SheetQuality;
+}
+
+/** A confirmed calculation from an uploaded weighing-slip photo. Snapshot, never recalculated. */
+export interface UploadedSheet {
+  id: string;
+  photoFile: string; // file name inside the private sheet-photos folder
+  landName: string;
+  landOwner: string;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:MM
+  brokerName?: string;
+  vehicleNo?: string;
+  rows: SheetRow[];
+  deductionPerCount: SheetDeduction;
+  ratePerKg: string;
+  result: {
+    totalCount: string;
+    totalThaarCount: string;
+    grossKg: string;
+    firstKg: string;
+    secondKg: string;
+    secondCountedKg: string;
+    adjustedGrossKg: string;
+    deductionKg: string;
+    finalKg: string;
+    finalPrice: string;
+  };
+  createdBy?: string;
+  createdAt: string;
+}
+
 /** Logical collections persisted as individual JSON files. */
 export interface Entities {
   users: User;
@@ -344,6 +385,7 @@ export interface Entities {
   invoices: Invoice;
   payments: Payment;
   activityLogs: ActivityLog;
+  uploadedSheets: UploadedSheet;
 }
 
 export type CollectionKey = keyof Entities;

@@ -19,9 +19,13 @@ export const COLLECTION_FILES: Record<CollectionKey, string> = {
   invoices: 'invoices',
   payments: 'payments',
   activityLogs: 'activity-logs',
+  uploadedSheets: 'uploaded-sheets',
 };
 
 export const SETTINGS_FILE = 'settings';
+
+/** Collections added after version 1 backups were made: missing in an older backup means empty. */
+export const OPTIONAL_COLLECTIONS: CollectionKey[] = ['uploadedSheets'];
 
 export const COLLECTION_KEYS = Object.keys(COLLECTION_FILES) as CollectionKey[];
 
@@ -45,5 +49,6 @@ export function emptyData(): DataSnapshot {
     invoices: [],
     payments: [],
     activityLogs: [],
+    uploadedSheets: [],
   };
 }

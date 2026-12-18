@@ -110,7 +110,8 @@
     "INVOICE": "Invoices",
     "PAYMENT": "Payments",
     "BACKUP": "Backup",
-    "SETTINGS": "Settings"
+    "SETTINGS": "Settings",
+    "SHEET": "Uploaded sheets"
   },
   "log": {
     "action": {
@@ -157,7 +158,8 @@
       "VARIETY_DISABLED": "Variety disabled",
       "VARIETY_ENABLED": "Variety enabled",
       "VARIETY_UPDATED": "Variety updated",
-      "WEIGHT_UPDATED": "Thaar weight changed"
+      "WEIGHT_UPDATED": "Thaar weight changed",
+      "SHEET_CONFIRMED": "Uploaded sheet confirmed"
     },
     "empty": "No activity yet",
     "module": "Module",
@@ -324,7 +326,12 @@
     "backupNewer": "This backup is from a newer app version",
     "backupInvalid": "The backup file is not valid",
     "backupDuplicate": "The backup has duplicate records",
-    "backupBroken": "The backup has broken links between records"
+    "backupBroken": "The backup has broken links between records",
+    "sheetPhotoRequired": "Upload the slip photo first",
+    "timeInvalid": "Enter the time as HH:MM",
+    "sheetNoRows": "Add at least one row",
+    "sheetRowInvalid": "Check the rows: Count, Thaar count and weight must be valid numbers",
+    "sheetWhole": "Enter a whole number above 0"
   },
   "warn": {
     "negativeNet": "Net weight is negative",
@@ -563,5 +570,46 @@
     "removeLastMessage": "Remove Thaar {{no}} ({{weight}} KG)?",
     "removeLastTitle": "Remove last Thaar?",
     "weightKg": "Weight (KG)"
+  },
+  "upload": {
+    "title": "Upload & Calculate",
+    "history": "Uploaded Sheet History",
+    "photo": "Weighing slip photo",
+    "choosePhoto": "Choose photo",
+    "changePhoto": "Change photo",
+    "photoHint": "The photo is kept as the original slip. Enter the figures from it below; numbers are not read automatically.",
+    "details": "Slip details",
+    "landName": "Land name",
+    "landOwner": "Land owner",
+    "time": "Time",
+    "brokerName": "Broker / incharge name",
+    "vehicleNo": "Vehicle number",
+    "rows": "Slip rows",
+    "count": "Count",
+    "thaarCount": "Thaar count",
+    "first": "First",
+    "second": "Second",
+    "addRow": "Add row",
+    "deductionRate": "Deduction and rate",
+    "deductionPerCount": "Deduction per Count",
+    "calculation": "Calculation",
+    "totalCount": "Total Count",
+    "totalThaarCount": "Total Thaar count",
+    "grossWeight": "Gross weight",
+    "firstWeight": "First-grade weight",
+    "secondWeight": "Second-grade weight (halved)",
+    "adjustedGross": "Adjusted gross weight",
+    "deduction": "Deduction",
+    "finalWeight": "Final weight",
+    "finalPrice": "Final price",
+    "review": "Review & Confirm",
+    "confirmTitle": "Confirm and save?",
+    "confirmMessage": "{{land}}: final weight {{weight}}, final price {{price}}. The photo and calculation will be saved on this phone.",
+    "confirmSave": "Confirm and save",
+    "saved": "Saved",
+    "empty": "No uploaded sheets yet",
+    "emptyHint": "Use Upload & Calculate on the home screen.",
+    "photoMissing": "The photo file is not on this phone.",
+    "savedOn": "Saved on"
   }
 }

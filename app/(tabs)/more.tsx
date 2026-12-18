@@ -9,6 +9,7 @@ import { useLang, useRun } from '@/hooks/useApp';
 import type { Language } from '@/types';
 
 const ITEMS: { icon: string; label: string; route: string }[] = [
+  { icon: 'file-image', label: 'upload.history', route: '/upload/history' },
   { icon: 'barn', label: 'more.farms', route: '/farms' },
   { icon: 'sprout', label: 'more.varieties', route: '/varieties' },
   { icon: 'account-tie', label: 'more.people', route: '/people' },

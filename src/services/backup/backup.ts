@@ -1,4 +1,4 @@
-import { COLLECTION_KEYS } from '@/constants/collections';
+import { COLLECTION_KEYS, OPTIONAL_COLLECTIONS } from '@/constants/collections';
 import type { CollectionKey, DataSnapshot, Settings } from '@/types';
 
 export const BACKUP_FORMAT = 'vazhaikanakku-backup';
@@ -51,6 +51,9 @@ export function validateBackup(raw: unknown): BackupCheck {
   const ids: Partial<Record<CollectionKey, Set<string>>> = {};
 
   for (const key of COLLECTION_KEYS) {
+    if (collections[key] === undefined && OPTIONAL_COLLECTIONS.includes(key)) {
+      collections[key] = [];
+    }
     const list = collections[key];
     if (!Array.isArray(list)) {
       return { ok: false, error: 'err.backupInvalid', detail: key };
