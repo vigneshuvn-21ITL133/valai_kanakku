@@ -245,3 +245,55 @@ describe('number helpers', () => {
     expect(formatRupees('0')).toBe('₹0.00');
   });
 });
+
+describe('settlement staleness from complete inputs (issue #11, section 4)', () => {
+  const base = () => readmeInput();
+  const stored = () => calculateSettlement(base());
+  const stale = (change: (i: SettlementInput) => void) => {
+    const i = base();
+    change(i);
+    return isSettlementStale(calculateSettlement(i), stored());
+  };
+  const withExpenses = (): SettlementInput => ({
+    ...base(),
+    expenses: [{ id: 'e1', category: 'TEA', amount: '100', allocation: 'FARMER', paidTo: 'Shop', paidBy: 'Ravi' }],
+  });
+
+  test('unchanged input is not stale, and the fingerprint is deterministic', () => {
+    expect(isSettlementStale(calculateSettlement(base()), stored())).toBe(false);
+  });
+  test('swapping two Thaar weights with the same totals is stale', () => {
+    expect(stale((i) => { const t = i.slots[0].thaars; [t[0].weightKg, t[1].weightKg] = [t[1].weightKg, t[0].weightKg]; })).toBe(true);
+  });
+  test('different weights with the same total are stale', () => {
+    expect(stale((i) => { i.slots[0].thaars[0].weightKg = '11'; i.slots[0].thaars[1].weightKg = '7'; })).toBe(true);
+  });
+  test('same-amount expense changes are stale when they are relevant', () => {
+    const stored2 = calculateSettlement(withExpenses());
+    const changed = (patch: Partial<SettlementInput['expenses'][number]>) => {
+      const i = withExpenses();
+      i.expenses[0] = { ...i.expenses[0], ...patch };
+      return isSettlementStale(calculateSettlement(i), stored2);
+    };
+    expect(changed({ category: 'FOOD' })).toBe(true);
+    expect(changed({ paidTo: 'Other shop' })).toBe(true);
+    expect(changed({ paidBy: 'Mani' })).toBe(true);
+    expect(changed({ slotNo: 1 })).toBe(true);
+  });
+  test('commission configuration, rate, adjustment and credits changes are stale', () => {
+    expect(stale((i) => { i.ratePerKg = '51'; })).toBe(true);
+    expect(stale((i) => { i.manualAdjustmentKg = '1'; })).toBe(true);
+    expect(stale((i) => { i.farmerCredits = '10'; })).toBe(true);
+    expect(stale((i) => { i.brokerCommission = { method: 'FIXED', value: '100.00' }; })).toBe(false); // same value, formatted differently
+    expect(stale((i) => { i.brokerCommission = { method: 'PER_THAAR', value: '20' }; })).toBe(true); // 5 Thaars x 20 = same 100, different method
+  });
+  test('formatting differences and expense order do not invalidate', () => {
+    const a = withExpenses();
+    a.expenses.push({ id: 'e0', category: 'FOOD', amount: '50', allocation: 'NONE', paidTo: 'x', paidBy: 'y' });
+    const b = structuredClone(a);
+    b.expenses.reverse();
+    b.ratePerKg = '50.0';
+    b.slots[0].thaars.reverse();
+    expect(isSettlementStale(calculateSettlement(b), calculateSettlement(a))).toBe(false);
+  });
+});
