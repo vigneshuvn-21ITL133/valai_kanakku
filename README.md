@@ -97,3 +97,8 @@ bun run check
 ## Implementation files for the upload-first feature
 
 The companion `vazhaikanakku-upload-feature.zip` contains the new route, calculation engine, local photo storage service, persistence action, history screen, tests, and the integration instructions for the existing domain types and collections.
+
+## Checks
+
+`bun run check` runs the type check and all tests. GitHub Actions runs the same command (with `bun install --frozen-lockfile`
+and Bun 1.4.4) on every pull request to `master` and every push to `master`.
