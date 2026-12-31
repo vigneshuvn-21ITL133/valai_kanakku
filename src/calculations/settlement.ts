@@ -140,28 +140,58 @@ export function calculateSettlement(input: SettlementInput): SettlementSnapshot 
   };
 }
 
-const COMPARED_KEYS = [
-  'thaarCount',
-  'slotCount',
-  'grossKg',
-  'deductionKg',
-  'netKg',
-  'ratePerKg',
-  'bananaValue',
-  'brokerCommission',
-  'inchargeCommission',
-  'farmerExpenses',
-  'brokerExpenses',
-  'inchargeExpenses',
-  'separateExpenses',
-  'farmerCredits',
-  'finalAmount',
-] as const;
+const dec = (v: string | number | undefined): string => D(v ?? 0).toFixed();
 
 /**
- * True when live data no longer matches a stored settlement, i.e. the weighing,
- * rate, commission or expenses changed after the settlement was generated.
+ * Canonical, deterministic description of everything that affects a settlement:
+ * every Thaar weight (by slot and number), deduction and adjustment, rate, both commission
+ * configurations, every expense line (category, amount, allocation, slot, paid to/by) and credits,
+ * plus the computed results. Decimals are normalised ("50" equals "50.0"); expenses are ordered
+ * by id and slots/Thaars by number. Warnings and free-text notes are not part of it.
+ */
+export function settlementFingerprint(s: SettlementSnapshot): string {
+  const canonical = {
+    v: 1,
+    slots: [...s.slots]
+      .sort((a, b) => a.slotNo - b.slotNo)
+      .map((slot) => ({
+        slotNo: slot.slotNo,
+        thaars: [...slot.thaars]
+          .sort((a, b) => a.thaarNo - b.thaarNo)
+          .map((t) => [t.thaarNo, dec(t.weightKg)]),
+      })),
+    kgPerThaar: dec(s.kgPerThaar),
+    manualAdjustmentKg: dec(s.manualAdjustmentKg),
+    ratePerKg: dec(s.ratePerKg),
+    brokerCommissionConfig: [s.brokerCommissionConfig.method, dec(s.brokerCommissionConfig.value)],
+    inchargeCommissionConfig: [s.inchargeCommissionConfig.method, dec(s.inchargeCommissionConfig.value)],
+    expenses: [...s.expenses]
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+      .map((e) => [e.id, e.category, dec(e.amount), e.allocation, e.slotNo ?? null, e.paidTo, e.paidBy]),
+    farmerCredits: dec(s.farmerCredits),
+    results: [
+      s.slotCount,
+      s.thaarCount,
+      dec(s.grossKg),
+      dec(s.deductionKg),
+      dec(s.netKg),
+      dec(s.bananaValue),
+      dec(s.brokerCommission),
+      dec(s.inchargeCommission),
+      dec(s.farmerExpenses),
+      dec(s.brokerExpenses),
+      dec(s.inchargeExpenses),
+      dec(s.separateExpenses),
+      dec(s.finalAmount),
+    ],
+  };
+  return JSON.stringify(canonical);
+}
+
+/**
+ * True when live data no longer matches a stored settlement: any weighing, deduction, rate,
+ * commission, expense or credit input changed, even when the totals happen to stay the same.
  */
 export function isSettlementStale(live: SettlementSnapshot, stored: SettlementSnapshot): boolean {
-  return COMPARED_KEYS.some((key) => String(live[key]) !== String(stored[key]));
+  return settlementFingerprint(live) !== settlementFingerprint(stored);
 }
