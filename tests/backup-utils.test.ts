@@ -93,3 +93,29 @@ describe('csv and html', () => {
     expect(escapeHtml(undefined)).toBe('');
   });
 });
+
+describe('CSV formula injection (issue #11, section 8)', () => {
+  const line = (v: string | number) => toCsv(['c'], [[v]]).split('\r\n')[1];
+  test('dangerous prefixes are neutralised', () => {
+    for (const bad of ['=1+1', '+SUM(A1)', '-2+3', '@cmd', '=HYPERLINK("http://x","y")']) {
+      expect(line(bad)).toContain(`'${bad.replace(/"/g, '""')}`);
+    }
+  });
+  test('leading whitespace, tab and CR do not hide a formula', () => {
+    expect(line('  =1+1')).toBe("'  =1+1");
+    expect(line('\t=1+1')).toBe("'\t=1+1");
+    expect(line('\r=1+1').startsWith('"\'')).toBe(true);
+  });
+  test('legitimate negative numbers stay numeric', () => {
+    expect(line(-12.5)).toBe('-12.5');
+    expect(line('-12.50')).toBe('-12.50');
+    expect(line('0')).toBe('0');
+  });
+  test('normal text and CSV escaping are unchanged', () => {
+    expect(line('Ramu')).toBe('Ramu');
+    expect(line('a,b')).toBe('"a,b"');
+    expect(line('say "hi"')).toBe('"say ""hi"""');
+    expect(line('l1\nl2')).toBe('"l1\nl2"');
+    expect(line('=a,b')).toBe(`"'=a,b"`);
+  });
+});
