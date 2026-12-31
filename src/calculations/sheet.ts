@@ -60,6 +60,9 @@ export function calculateSheet(
   };
 }
 
+/** A final weight below zero is never a valid record. Zero is allowed. */
+export const isFinalWeightAllowed = (finalKg: string): boolean => !D(finalKg).isNegative();
+
 export type RowIssue = 'count' | 'thaarCount' | 'weight';
 
 /** Validate one typed row. Count and Thaar count are whole numbers; weight has up to 3 decimals. */

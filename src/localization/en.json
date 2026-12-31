@@ -331,7 +331,9 @@
     "timeInvalid": "Enter the time as HH:MM",
     "sheetNoRows": "Add at least one row",
     "sheetRowInvalid": "Check the rows: Count, Thaar count and weight must be valid numbers",
-    "sheetWhole": "Enter a whole number above 0"
+    "sheetWhole": "Enter a whole number above 0",
+    "negativeFinalWeight": "Final weight is below zero: the deduction is more than the weight. Check the rows, Count and deduction.",
+    "negativeNetWeight": "Net weight is below zero: deductions are more than the gross weight. Correct the weights, deduction or manual adjustment first."
   },
   "warn": {
     "negativeNet": "Net weight is negative",

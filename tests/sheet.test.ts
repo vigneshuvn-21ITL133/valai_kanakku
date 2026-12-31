@@ -48,3 +48,24 @@ describe('uploaded sheet calculation', () => {
     expect(check.ok).toBe(true);
   });
 });
+
+import { isFinalWeightAllowed } from '@/calculations/sheet';
+import { isNetWeightAllowed } from '@/calculations/settlement';
+
+describe('final weight validation (issue #11, section 1)', () => {
+  test('sheet: deduction above adjusted gross is rejected, zero and positive allowed', () => {
+    const one = (w: string) => [{ count: '3', thaarCount: '5', weightKg: w, quality: 'FIRST' as const }];
+    const negative = calculateSheet(one('5'), '2', '50'); // 5 - 6 = -1
+    const zero = calculateSheet(one('6'), '2', '50');
+    const positive = calculateSheet(one('7'), '2', '50');
+    expect(negative.finalKg).toBe('-1');
+    expect(isFinalWeightAllowed(negative.finalKg)).toBe(false);
+    expect(isFinalWeightAllowed(zero.finalKg)).toBe(true);
+    expect(isFinalWeightAllowed(positive.finalKg)).toBe(true);
+  });
+  test('settlement: negative, zero and positive net weight', () => {
+    expect(isNetWeightAllowed({ netKg: '-0.001' })).toBe(false);
+    expect(isNetWeightAllowed({ netKg: '0' })).toBe(true);
+    expect(isNetWeightAllowed({ netKg: '12.5' })).toBe(true);
+  });
+});

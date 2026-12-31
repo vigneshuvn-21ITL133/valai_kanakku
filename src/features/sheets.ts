@@ -1,4 +1,4 @@
-import { calculateSheet, isValidTime, validateRow, type SheetRowInput } from '@/calculations/sheet';
+import { calculateSheet, isFinalWeightAllowed, isValidTime, validateRow, type SheetRowInput } from '@/calculations/sheet';
 import { formatRupees, parseDecimal, D } from '@/calculations/decimal';
 import { activityLogger } from '@/services/logger/activityLogger';
 import { discardSheetPhoto, storeSheetPhoto, type PickedPhoto } from '@/services/sheets/sheetPhotos';
@@ -39,6 +39,7 @@ export async function confirmSheet(input: SheetInput): Promise<UploadedSheet> {
 
   const id = newId();
   const result = calculateSheet(input.rows, input.deductionPerCount, rate);
+  if (!isFinalWeightAllowed(result.finalKg)) throw new AppError('err.negativeFinalWeight');
   const photoFile = storeSheetPhoto(id, input.photo);
   const sheet: UploadedSheet = {
     id,
