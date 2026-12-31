@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Image, View } from 'react-native';
 import { Button, IconButton, Text } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
-import { calculateSheet, DEDUCTION_OPTIONS, validateRow, type SheetRowInput } from '@/calculations/sheet';
+import { calculateSheet, DEDUCTION_OPTIONS, isFinalWeightAllowed, validateRow, type SheetRowInput } from '@/calculations/sheet';
 import { formatKg, formatRupees } from '@/calculations/decimal';
 import { KV, Row, SectionCard } from '@/components/Display';
 import { useConfirm, useToast } from '@/components/Feedback';
@@ -46,6 +46,8 @@ export default function UploadAndCalculate() {
   const [rate, setRate] = useState('');
 
   const result = useMemo(() => calculateSheet(rows, deduction, rate), [rows, deduction, rate]);
+
+  const negative = !isFinalWeightAllowed(result.finalKg);
 
   const patchRow = (key: number, patch: Partial<DraftRow>) =>
     setRows((list) => list.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -163,7 +165,8 @@ export default function UploadAndCalculate() {
         <KV label={t('upload.finalPrice')} value={formatRupees(result.finalPrice)} bold />
       </SectionCard>
 
-      <Button mode="contained" icon="check" onPress={review}>
+      {negative ? <Text style={{ color: '#B3261E' }}>{t('err.negativeFinalWeight')}</Text> : null}
+      <Button mode="contained" icon="check" disabled={negative} onPress={review}>
         {t('upload.review')}
       </Button>
     </Screen>

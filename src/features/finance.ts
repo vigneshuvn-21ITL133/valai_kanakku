@@ -1,5 +1,5 @@
 import { D, money, parseDecimal } from '@/calculations/decimal';
-import { calculateSettlement, isSettlementStale } from '@/calculations/settlement';
+import { calculateSettlement, isNetWeightAllowed, isSettlementStale } from '@/calculations/settlement';
 import { paymentSummary } from '@/calculations/payment';
 import { activityLogger } from '@/services/logger/activityLogger';
 import { removed, upserted } from '@/stores/dataStore';
@@ -134,6 +134,7 @@ export async function generateSettlement(
   if (credits === null) throw new AppError('err.amountInvalid');
 
   const snapshot = calculateSettlement(buildSettlementInput(data, harvest, credits));
+  if (!isNetWeightAllowed(snapshot)) throw new AppError('err.negativeNetWeight');
   const previous = activeSettlement(data, harvestId);
   const revision = data.settlements
     .filter((s) => s.harvestId === harvestId)
@@ -212,6 +213,7 @@ export async function confirmSettlement(
   if (prior.some((c) => c.party === party)) throw new AppError('err.alreadyConfirmed');
 
   if (decision === 'CONFIRMED') {
+    if (!isNetWeightAllowed(settlement.snapshot)) throw new AppError('err.negativeNetWeight');
     if (isSettlementStale(liveSnapshot(data, harvest), settlement.snapshot)) {
       throw new AppError('err.settlementStale');
     }

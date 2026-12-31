@@ -162,6 +162,10 @@ const COMPARED_KEYS = [
  * True when live data no longer matches a stored settlement, i.e. the weighing,
  * rate, commission or expenses changed after the settlement was generated.
  */
+/** Net weight below zero (deductions above gross) can never be settled. Zero is allowed. */
+export const isNetWeightAllowed = (snapshot: Pick<SettlementSnapshot, 'netKg'>): boolean =>
+  !D(snapshot.netKg).isNegative();
+
 export function isSettlementStale(live: SettlementSnapshot, stored: SettlementSnapshot): boolean {
   return COMPARED_KEYS.some((key) => String(live[key]) !== String(stored[key]));
 }
